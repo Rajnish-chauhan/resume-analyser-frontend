@@ -5,7 +5,7 @@ import ResultsBoard from './ResultsBoard';
 import { adminApi } from '../api/adminApi';
 
 export default function AdminDashboard() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(adminApi.getToken()));
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -14,14 +14,7 @@ export default function AdminDashboard() {
   const [resumes, setResumes] = useState([]);
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [activeTab, setActiveTab] = useState('document');
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const token = adminApi.getToken();
-    if (token) {
-      setIsAuthenticated(true);
-    }
-  }, []);
+  const [loading, setLoading] = useState(() => Boolean(adminApi.getToken()));
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -81,7 +74,7 @@ export default function AdminDashboard() {
       let clean = jsonString.trim();
       if (clean.startsWith('```json')) clean = clean.replace(/```json\n?/g, '').replace(/```\n?/g, '');
       return JSON.parse(clean);
-    } catch (e) {
+    } catch {
       return null;
     }
   };
